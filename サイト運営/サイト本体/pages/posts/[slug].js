@@ -32,9 +32,11 @@ export async function getStaticProps({ params }) {
   if (!post) {
     return { notFound: true };
   }
-  const related = getPostsByCategory(post.category)
-    .filter((p) => p.slug !== post.slug)
-    .slice(0, 3);
+  // 同じカテゴリの並びで、この記事の次の3本を出す(末尾は先頭へ戻る)。先頭3本に固定すると
+  // リンクが一部の記事に偏り、どの記事からもリンクされない記事ができる。
+  const sameCategory = getPostsByCategory(post.category);
+  const at = sameCategory.findIndex((p) => p.slug === post.slug);
+  const related = [...sameCategory.slice(at + 1), ...sameCategory.slice(0, Math.max(at, 0))].slice(0, 3);
   const nextPost = getNextPost(params.slug);
 
   return { props: { post, related, nextPost } };
